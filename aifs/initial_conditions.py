@@ -173,9 +173,10 @@ def _fetch_fields(ekd, ekr, date, param, levelist=None, number=None, **kwargs) -
             **fetch_kwargs,
         )
         for f in dataset:
-            assert f.to_numpy().shape == (721, 1440), (
-                f"Unexpected grid shape for {f.metadata('param')}: {f.to_numpy().shape}"
-            )
+            assert f.to_numpy().shape == (
+                721,
+                1440,
+            ), f"Unexpected grid shape for {f.metadata('param')}: {f.to_numpy().shape}"
             values = np.roll(f.to_numpy(), -f.shape[1] // 2, axis=1)
             values = ekr.interpolate(values, {"grid": (0.25, 0.25)}, {"grid": "N320"})
 
@@ -247,7 +248,9 @@ def _build_fields(
 
     # Land-sea mask: set ocean points to NaN for snow depth and soil moisture
     try:
-        lsm = ekd.from_source("file", "lsm.grib")[0].to_numpy(flatten=True)
+        lsm = ekd.from_source(
+            "file", str(f"{Path(__file__).resolve().parent}/data/lsm.grib")
+        )[0].to_numpy(flatten=True)
         ocean_mask = np.equal(lsm, 0)
         for var in ("sd", "swvl1", "swvl2"):
             if var in fields:

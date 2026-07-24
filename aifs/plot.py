@@ -8,35 +8,65 @@ warnings.filterwarnings("ignore", category=UserWarning)
 
 #: Variables that can be extracted from forecast state dicts
 PLOTTABLE = [
-    "2t", "msl", "sp", "tcw", "10u", "10v", "swh", "mwp",
-    "t_850", "t_500", "u_850", "v_850", "z_500", "q_700",
+    "2t",
+    "msl",
+    "sp",
+    "tcw",
+    "10u",
+    "10v",
+    "swh",
+    "mwp",
+    "t_850",
+    "t_500",
+    "u_850",
+    "v_850",
+    "z_500",
+    "q_700",
 ]
 
 _CMAP = {
-    "2t":    "RdBu_r", "t_850": "RdBu_r", "t_500": "RdBu_r",
-    "msl":   "viridis", "sp":    "viridis",
-    "10u":   "RdBu",    "10v":   "RdBu",
-    "u_850": "RdBu",    "v_850": "RdBu",
-    "swh":   "Blues",   "mwp":   "Blues",   "tcw":   "Blues",
-    "z_500": "plasma",  "q_700": "YlGn",
+    "2t": "RdBu_r",
+    "t_850": "RdBu_r",
+    "t_500": "RdBu_r",
+    "msl": "viridis",
+    "sp": "viridis",
+    "10u": "RdBu",
+    "10v": "RdBu",
+    "u_850": "RdBu",
+    "v_850": "RdBu",
+    "swh": "Blues",
+    "mwp": "Blues",
+    "tcw": "Blues",
+    "z_500": "plasma",
+    "q_700": "YlGn",
 }
 
 _UNITS = {
-    "2t":    "K",      "t_850": "K",      "t_500": "K",
-    "msl":   "Pa",     "sp":    "Pa",     "z_500": "m²/s²",
-    "10u":   "m/s",    "10v":   "m/s",    "u_850": "m/s",    "v_850": "m/s",
-    "swh":   "m",      "mwp":   "s",      "tcw":   "kg/m²",  "q_700": "kg/kg",
+    "2t": "K",
+    "t_850": "K",
+    "t_500": "K",
+    "msl": "Pa",
+    "sp": "Pa",
+    "z_500": "m²/s²",
+    "10u": "m/s",
+    "10v": "m/s",
+    "u_850": "m/s",
+    "v_850": "m/s",
+    "swh": "m",
+    "mwp": "s",
+    "tcw": "kg/m²",
+    "q_700": "kg/kg",
 }
 
 _LONG_NAME = {
-    "2t":    "2-m Temperature",
-    "msl":   "Mean Sea-Level Pressure",
-    "sp":    "Surface Pressure",
-    "tcw":   "Total Column Water",
-    "10u":   "10-m U Wind",
-    "10v":   "10-m V Wind",
-    "swh":   "Significant Wave Height",
-    "mwp":   "Mean Wave Period",
+    "2t": "2-m Temperature",
+    "msl": "Mean Sea-Level Pressure",
+    "sp": "Surface Pressure",
+    "tcw": "Total Column Water",
+    "10u": "10-m U Wind",
+    "10v": "10-m V Wind",
+    "swh": "Significant Wave Height",
+    "mwp": "Mean Wave Period",
     "t_850": "Temperature at 850 hPa",
     "t_500": "Temperature at 500 hPa",
     "u_850": "U Wind at 850 hPa",
@@ -47,6 +77,7 @@ _LONG_NAME = {
 
 
 # ── Grid coordinate extraction ────────────────────────────────────────────────
+
 
 def _get_latlons(state: dict) -> tuple[np.ndarray, np.ndarray]:
     """
@@ -95,6 +126,7 @@ def _extract_field(state: dict, variable: str) -> np.ndarray | None:
 
 # ── Public API ────────────────────────────────────────────────────────────────
 
+
 def plot_field(
     state: dict,
     variable: str,
@@ -130,21 +162,26 @@ def plot_field(
     dt = state.get("date", "")
 
     lats, lons = _get_latlons(state)
-    lons_plot  = _to_180(lons)
+    lons_plot = _to_180(lons)
 
-    fig, ax = plt.subplots(figsize=(11, 6), subplot_kw={"projection": ccrs.PlateCarree()})
+    fig, ax = plt.subplots(
+        figsize=(11, 6), subplot_kw={"projection": ccrs.PlateCarree()}
+    )
     ax.coastlines()
     ax.add_feature(cfeature.BORDERS, linestyle=":")
 
     triangulation = tri.Triangulation(lons_plot, lats)
 
-    contour = ax.tricontourf(triangulation, data, levels=20, transform=ccrs.PlateCarree(), cmap="RdBu_r")
-    cbar = fig.colorbar(contour, ax=ax, orientation="vertical", shrink=0.7, label=variable)
+    contour = ax.tricontourf(
+        triangulation, data, levels=20, transform=ccrs.PlateCarree(), cmap="RdBu_r"
+    )
+    cbar = fig.colorbar(
+        contour, ax=ax, orientation="vertical", shrink=0.7, label=variable
+    )
     cbar.set_label(f"{lname}  [{units}]", fontsize=10)
 
-    plt.title(variable .format(dt))
+    plt.title(variable.format(dt))
     fig.tight_layout()
     plt.show()
 
     return fig
-
